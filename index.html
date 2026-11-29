@@ -867,6 +867,16 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
 /* animation 2: the three hero photos drift up at different speeds as you scroll (desktop) */
 @media(min-width:821px){.hw-card{translate:0 var(--py,0px)}}
 @media(prefers-reduced-motion:reduce){.steps-prog i,.step{transition:none}.hw-card{translate:none}}
+
+/* motion 1: services marquee between the hero and Services */
+.mqb{overflow:hidden;border-block:1px solid var(--line);padding:20px 0;background:var(--ivory-warm)}
+.mqt{display:flex;width:max-content;animation:mqb 46s linear infinite}
+.mqb:hover .mqt,.mqb:focus-within .mqt{animation-play-state:paused}
+.mqg{display:flex;flex:none}
+.mqg span{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,2rem);color:var(--indigo);white-space:nowrap;padding-right:28px}
+.mqg span::after{content:"\2726";color:var(--ochre);margin-left:28px;font-size:.7em;vertical-align:middle}
+@keyframes mqb{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.mqt{animation:none;width:auto;justify-content:center;flex-wrap:wrap;row-gap:10px}.mqg[aria-hidden]{display:none}.mqg{flex-wrap:wrap;justify-content:center}}
 </style>
 <script>try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!sessionStorage.getItem("introSeen"))document.documentElement.classList.add("intro")}catch(e){}</script>
 </head>
@@ -947,6 +957,7 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
 
 
 <!-- SERVICES -->
+<div class="mqb" role="region" aria-label="What we build"><div class="mqt"><div class="mqg"><span>Living &amp; Feature Walls</span><span>Modular Kitchens</span><span>Wardrobes &amp; Bedrooms</span><span>Commercial Spaces</span><span>Signage &amp; Fabrication</span></div><div class="mqg" aria-hidden="true"><span>Living &amp; Feature Walls</span><span>Modular Kitchens</span><span>Wardrobes &amp; Bedrooms</span><span>Commercial Spaces</span><span>Signage &amp; Fabrication</span></div></div></div>
 <section id="services" class="alt">
   <div class="wrap">
     <div class="head">
