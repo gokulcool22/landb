@@ -1719,6 +1719,8 @@ if(fine&&!calm){
   if(!btn||!panel)return;
   const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent("Hello Lumen & Archue, "+(t||"I'm looking to enquire about interior design."));
   const ABOUT_MSG="I'd like to ask about ";
+  let lastQ=null;   // the last question the visitor typed; cleared when they tap a topic
+  const msgFor=topic=>((topic?ABOUT_MSG+topic+'.':'')+(lastQ?' My question was: "'+lastQ.slice(0,120)+'"':'')).trim()||null;
   const setWa=t=>{['#cbNwa','#cbFwa'].forEach(id=>{const a=$(id);if(a)a.href=wa(t)})};
   const CALL={t:'Call now',cls:'cb-a-call',href:'tel:'+PHONE};
   const WAB=topic=>({t:'WhatsApp us',cls:'cb-a-wa',href:wa(topic?ABOUT_MSG+topic+'.':null),ext:true,topic:topic||null});
@@ -1747,6 +1749,8 @@ if(fine&&!calm){
     projects:{t:"You can browse every photo in the Gallery, by room:",b:[GAL('Living','living'),GAL('Kitchen','kitchen'),GAL('Bedroom','bedroom'),GAL('Commercial','commercial'),GAL('Fabrication','fabrication')]},
     hours:{t:"I don't have set hours to share here. The quickest way to reach the team is a call or a WhatsApp message.",b:[CALL,WAB(),ASK('Contact us','contact')]},
     thanks:{t:"You're welcome! If you would like to talk it through, we are one tap away.",b:[CALL,WAB()]},
+    homes:{t:"We design homes and boutique spaces, each one planned around how you live, never copied from a template.",b:[WAB('a home design'),CALL,ASK('See our photos','projects')]},
+    details:{t:"Materials, finishes and aftercare depend on your project, so the team will go through the options with you. They can answer that directly.",b:[WAB('materials and aftercare'),CALL]},
     fallback:{t:"I'm not sure I have that. The team can answer it directly, by call or WhatsApp.",b:[CALL,WAB(),ASK('Contact us','contact'),ASK('Our services','services')]}
   };
   const RULES=[
@@ -1755,7 +1759,8 @@ if(fine&&!calm){
     ['location',/where|locat|address|area|city|cities|serve|kerala|tamil|karnataka|bangalore|bengaluru|chennai|kochi|coimbatore|office|studio|map|visit|near/i],
     ['pricing',/pric|cost|budget|quote|quotation|rate|charge|how much|estimate|advance|payment|afford/i],
     ['timeline',/how long|timeline|duration|days|weeks|months|deadline|delivery|handover|ready by|time (taken|take)/i],
-    ['process',/process|steps?|how do you|how does|work with you|procedure|start/i],
+    ['process',/process|steps?|how do you|how does|work with you|procedure|start|consult|measure/i],
+    ['details',/warrant|guarantee|material|brand|supplier|laminate|hardware|finish|granite|marble|quartz|aftercare|maintenance|after.?sales/i],
     ['kitchen',/kitchen|modular|cook/i],
     ['bedroom',/wardrobe|bedroom|kids?|study|closet/i],
     ['living',/living|tv|pooja|puja|feature wall|hall|panel/i],
@@ -1768,8 +1773,9 @@ if(fine&&!calm){
     ['layout',/layout|plan(ning)?|space plan/i],
     ['hours',/hours|open|timing|available|availability|when can/i],
     ['about',/who|about|founder|preethi|team|lumen|archue|company/i],
-    ['projects',/project|portfolio|photo|gallery|work|example|idea|inspiration|design/i],
-    ['services',/service|offer|provide|do you do|what do you|help/i],
+    ['homes',/\bhomes?\b|house|villa|apartment|flat|bungalow|duplex|penthouse|residen/i],
+    ['projects',/project|portfolio|photo|gallery|example|idea|inspiration|design/i],
+    ['services',/service|offer|provide|do you do|what do you|what work|kind of|help/i],
     ['thanks',/thank|thanks|great|ok(ay)?\b|nice/i]
   ];
   const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1798,7 +1804,7 @@ if(fine&&!calm){
     if(a.t2)m.appendChild(el('p',null,a.t2)).style.margin='8px 0 0';
     // Call and WhatsApp buttons appear only in the Contact answer; other answers carry just their extra buttons (photos, related topics, Contact)
     if(a.n){const nd=el('div','cb-nudge-in',a.n);m.appendChild(nd)}
-    const extra=(a.b||[]).filter(x=>a.cta||(x.cls!=='cb-a-call'&&x.cls!=='cb-a-wa'));
+    const extra=(a.b||[]).filter(x=>a.cta||(x.cls!=='cb-a-call'&&x.cls!=='cb-a-wa')).map(x=>x.cls==='cb-a-wa'?Object.assign({},x,{href:wa(msgFor(x.topic))}):x);
     if(extra.length)m.appendChild(actions(extra));
     return m;
   }
@@ -1806,9 +1812,10 @@ if(fine&&!calm){
     const dots=el('div','cb-m bot cb-dots');dots.append(el('i'),el('i'),el('i'));log.appendChild(dots);toBottom();
     setTimeout(()=>{dots.remove();log.appendChild(bot(key));toBottom()},quiet?0:380);
     const w=A[key]&&A[key].b&&A[key].b.find(x=>x.cls==='cb-a-wa');
-    setWa(w&&w.topic?ABOUT_MSG+w.topic+'.':null);
+    setWa(msgFor(w&&w.topic));
   }
   function ask(text,key){
+    lastQ=key?null:text;
     log.appendChild(el('div','cb-m me',text));toBottom();
     if(!key){key='fallback';for(const [k,re] of RULES){if(re.test(text)){key=k;break}}}
     reply(key);
