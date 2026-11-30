@@ -882,6 +882,14 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
 .cb-nudge-in{margin-top:10px;padding:10px 12px;border-radius:12px;border-left:2px solid #C5A25B;background:rgba(197,162,91,.12);color:#2E3156;font-size:.86rem;line-height:1.5;font-style:italic;animation:nudgeIn .6s cubic-bezier(.22,1,.36,1) both}
 @keyframes nudgeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cb-nudge-in{animation:none}}
+
+/* chat: call-back card. The number only goes to WhatsApp when the visitor taps Send */
+.cb-lead-f{display:flex;gap:8px;margin-top:10px}
+.cb-lead-f input{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;background:#fff;color:var(--indigo)}
+.cb-lead-f button{height:42px;padding:0 18px;border:0;border-radius:999px;background:#25D366;color:#06371D;font-weight:600;font-size:.9rem;cursor:pointer}
+.cb-lead-f button:focus-visible,.cb-lead-f input:focus-visible{outline:3px solid #E7C27A;outline-offset:2px}
+.cb-lead-e{display:block;min-height:1em;margin-top:6px;color:#8A3B2E;font-size:.8rem}
+.cb-lead>span+span{display:block;margin-top:10px}
 </style>
 <script>try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!sessionStorage.getItem("introSeen"))document.documentElement.classList.add("intro")}catch(e){}</script>
 </head>
@@ -1720,6 +1728,8 @@ if(fine&&!calm){
   const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent("Hello Lumen & Archue, "+(t||"I'm looking to enquire about interior design."));
   const ABOUT_MSG="I'd like to ask about ";
   let lastQ=null;   // the last question the visitor typed; cleared when they tap a topic
+  let qCount=0,lastAsk=null,leadShown=false;
+  try{leadShown=sessionStorage.getItem('cbLead')==='1'}catch(e){}
   const msgFor=topic=>((topic?ABOUT_MSG+topic+'.':'')+(lastQ?' My question was: "'+lastQ.slice(0,120)+'"':'')).trim()||null;
   const setWa=t=>{['#cbNwa','#cbFwa'].forEach(id=>{const a=$(id);if(a)a.href=wa(t)})};
   const CALL={t:'Call now',cls:'cb-a-call',href:'tel:'+PHONE};
@@ -1814,8 +1824,29 @@ if(fine&&!calm){
     const w=A[key]&&A[key].b&&A[key].b.find(x=>x.cls==='cb-a-wa');
     setWa(msgFor(w&&w.topic));
   }
+  function showLead(){
+    if(leadShown)return;leadShown=true;try{sessionStorage.setItem('cbLead','1')}catch(e){}
+    const box=el('div','cb-m bot cb-lead');
+    box.appendChild(el('span',null,"Want us to call you back? Leave your number and we'll reach out. It only goes to our WhatsApp, and only when you tap Send."));
+    const f=el('form','cb-lead-f');
+    const i=el('input');i.type='tel';i.inputMode='tel';i.autocomplete='tel';i.maxLength=16;i.placeholder='Your mobile number';i.setAttribute('aria-label','Your mobile number');
+    const bt=el('button',null,'Send');bt.type='submit';
+    const err=el('small','cb-lead-e');
+    f.append(i,bt);box.append(f,err);
+    f.addEventListener('submit',e=>{
+      e.preventDefault();
+      const d=i.value.replace(/[\s()-]/g,'').replace(/^\+?91(?=\d{10}$)/,'');
+      if(!/^[6-9]\d{9}$/.test(d)){err.textContent='Please enter a 10-digit mobile number.';i.focus();return}
+      window.open(wa('Please call me back on +91 '+d+'.'+(lastAsk?' I asked about: "'+lastAsk.slice(0,80)+'"':'')),'_blank','noopener');
+      f.remove();err.remove();
+      box.appendChild(el('span',null,'Thank you. WhatsApp is open with your number. Tap send and the team will call you back.'));
+      toBottom();
+    });
+    log.appendChild(box);toBottom();
+  }
   function ask(text,key){
-    lastQ=key?null:text;
+    lastQ=key?null:text;lastAsk=text;qCount++;
+    if(qCount===3&&!leadShown)setTimeout(showLead,1400);
     log.appendChild(el('div','cb-m me',text));toBottom();
     if(!key){key='fallback';for(const [k,re] of RULES){if(re.test(text)){key=k;break}}}
     reply(key);
