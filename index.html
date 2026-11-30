@@ -877,6 +877,11 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
 .mqg span::after{content:"\2726";color:var(--ochre);margin-left:28px;font-size:.7em;vertical-align:middle}
 @keyframes mqb{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.mqt{animation:none;width:auto;justify-content:center;flex-wrap:wrap;row-gap:10px}.mqg[aria-hidden]{display:none}.mqg{flex-wrap:wrap;justify-content:center}}
+
+/* chat: one warm line on the answers where a visitor is weighing a project */
+.cb-nudge-in{margin-top:10px;padding:10px 12px;border-radius:12px;border-left:2px solid #C5A25B;background:rgba(197,162,91,.12);color:#2E3156;font-size:.86rem;line-height:1.5;font-style:italic;animation:nudgeIn .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes nudgeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cb-nudge-in{animation:none}}
 </style>
 <script>try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!sessionStorage.getItem("introSeen"))document.documentElement.classList.add("intro")}catch(e){}</script>
 </head>
@@ -1722,22 +1727,22 @@ if(fine&&!calm){
   const TOPICS=[['Services','services'],['Location','location'],['Process','process'],['Pricing','pricing'],['Projects','projects'],['Contact','contact']];
   const A={
     hello:{t:"Hello! I'm the Lumen & Archue assistant. Ask me about our services, where we work or how to reach us.",b:[]},
-    services:{t:"We do interior design, elevation and fabrication for homes and workplaces:",l:['Living & feature walls','Modular kitchens','Wardrobes & bedrooms','Commercial spaces','Signage & fabrication'],t2:"Also on our list: exterior design and elevation, space planning and layouts, 3D visualisation, custom furniture, false ceiling and lighting design, signage and branding works, and metal and CNC work.",b:[WAB('your services'),CALL,GAL('See our photos','all')]},
-    kitchen:{t:"Modular kitchens: L-shaped and island kitchens, planned around how you cook.",b:[GAL('See kitchen photos','kitchen'),WAB('a modular kitchen'),CALL]},
-    bedroom:{t:"Wardrobes and bedrooms: colour-led wardrobe walls and study corners.",b:[GAL('See bedroom photos','bedroom'),WAB('wardrobes or a bedroom'),CALL]},
-    living:{t:"Living and feature walls: slatted TV walls, pooja and display units.",b:[GAL('See living photos','living'),WAB('a living room or feature wall'),CALL]},
-    commercial:{t:"Commercial spaces: sales offices and boutique fit-outs.",b:[GAL('See commercial photos','commercial'),WAB('a commercial space'),CALL]},
-    fabrication:{t:"Signage and fabrication: illuminated signage, metal and CNC work. Joinery, panelling and metalwork are built by our own team.",b:[GAL('See fabrication photos','fabrication'),WAB('signage or fabrication'),CALL]},
-    elevation:{t:"Yes, exterior design and elevation are part of what we do, alongside interiors.",b:[WAB('exterior design and elevation'),CALL,ASK('All services','services')]},
-    visual:{t:"3D visualisation is part of our design service, so you see your design and approve it before anything starts on site.",b:[WAB('3D visualisation'),CALL]},
-    lighting:{t:"False ceiling and lighting design are part of what we do. Spotlights, cove lines and backlit details are planned with the design from the start.",b:[WAB('false ceiling and lighting'),CALL]},
-    furniture:{t:"Custom furniture is part of our work. Joinery and panelling are built by our own team, with every junction and finish checked.",b:[WAB('custom furniture'),CALL]},
-    layout:{t:"Space planning and layouts are part of our design work. Every layout is drawn around how you live, never copied from a template.",b:[WAB('space planning'),CALL]},
+    services:{t:"We do interior design, elevation and fabrication for homes and workplaces:",n:"Every room is planned around how you live, so one call can shape the whole home. Tell us where you'd start.",l:['Living & feature walls','Modular kitchens','Wardrobes & bedrooms','Commercial spaces','Signage & fabrication'],t2:"Also on our list: exterior design and elevation, space planning and layouts, 3D visualisation, custom furniture, false ceiling and lighting design, signage and branding works, and metal and CNC work.",b:[WAB('your services'),CALL,GAL('See our photos','all')]},
+    kitchen:{t:"Modular kitchens: L-shaped and island kitchens, planned around how you cook.",n:"A kitchen planned around how you cook saves time every day. Share your layout and we'll sketch it for you.",b:[GAL('See kitchen photos','kitchen'),WAB('a modular kitchen'),CALL]},
+    bedroom:{t:"Wardrobes and bedrooms: colour-led wardrobe walls and study corners.",n:"A wardrobe planned to your belongings keeps the room calm and clutter-free. Want us to plan yours?",b:[GAL('See bedroom photos','bedroom'),WAB('wardrobes or a bedroom'),CALL]},
+    living:{t:"Living and feature walls: slatted TV walls, pooja and display units.",n:"A feature wall sets the tone for the whole room. Tell us the look you have in mind and we'll design it around you.",b:[GAL('See living photos','living'),WAB('a living room or feature wall'),CALL]},
+    commercial:{t:"Commercial spaces: sales offices and boutique fit-outs.",n:"A well-designed space makes a first impression that works for your business. Let's talk about yours.",b:[GAL('See commercial photos','commercial'),WAB('a commercial space'),CALL]},
+    fabrication:{t:"Signage and fabrication: illuminated signage, metal and CNC work. Joinery, panelling and metalwork are built by our own team.",n:"Built by our own team, so the design you approve is the one that gets made. Send us your idea.",b:[GAL('See fabrication photos','fabrication'),WAB('signage or fabrication'),CALL]},
+    elevation:{t:"Yes, exterior design and elevation are part of what we do, alongside interiors.",n:"Your exterior is the first thing people see. We can design it to match the inside.",b:[WAB('exterior design and elevation'),CALL,ASK('All services','services')]},
+    visual:{t:"3D visualisation is part of our design service, so you see your design and approve it before anything starts on site.",n:"Seeing the design before anything is built means you approve it first. Let's make yours.",b:[WAB('3D visualisation'),CALL]},
+    lighting:{t:"False ceiling and lighting design are part of what we do. Spotlights, cove lines and backlit details are planned with the design from the start.",n:"Lighting planned from day one looks effortless when it's finished. Want to plan yours with us?",b:[WAB('false ceiling and lighting'),CALL]},
+    furniture:{t:"Custom furniture is part of our work. Joinery and panelling are built by our own team, with every junction and finish checked.",n:"Furniture made to measure fits your space perfectly. Tell us what you need.",b:[WAB('custom furniture'),CALL]},
+    layout:{t:"Space planning and layouts are part of our design work. Every layout is drawn around how you live, never copied from a template.",n:"A layout drawn around how you live feels right from the first day. Shall we start yours?",b:[WAB('space planning'),CALL]},
     location:{t:"We serve homes and workplaces across Tamil Nadu, Kerala and Karnataka. For our studio address or to plan a site visit, the quickest way is a call or a WhatsApp message.",b:[CALL,WAB('your location and a site visit'),ASK('Contact us','contact')]},
     contact:{t:"You can reach us here:",l:['Phone: '+PHONE_TXT,'WhatsApp: same number'],b:[CALL,WAB()],cta:true},
-    pricing:{t:"Every project is made around you, so there is no fixed price list. We meet, understand your needs and budget, and measure the site. Then you get a clear, upfront quote. A small advance confirms the project and starts the design.",b:[WAB('a quote'),CALL,ASK('How we work','process')]},
-    timeline:{t:"Each project is built to a fixed timeline, with every stage inspected. For the timeline of your own project, please call or WhatsApp us.",b:[WAB('the timeline for my project'),CALL,ASK('Contact us','contact')]},
-    process:{t:"Here is how we work:",l:['Consultation: we meet, understand your needs and budget, and measure the site','Quotation: a clear, upfront quote','Commencement: a small advance confirms the project and starts the design','Design and approval: nothing starts on site until you approve','Execution: built to a fixed timeline, every stage inspected','Handover: final quality checks, then a space ready to live in'],b:[WAB('starting a project'),CALL]},
+    pricing:{t:"Every project is made around you, so there is no fixed price list. We meet, understand your needs and budget, and measure the site. Then you get a clear, upfront quote. A small advance confirms the project and starts the design.",n:"A clear, upfront quote before anything starts means no surprises. Want one for your space?",b:[WAB('a quote'),CALL,ASK('How we work','process')]},
+    timeline:{t:"Each project is built to a fixed timeline, with every stage inspected. For the timeline of your own project, please call or WhatsApp us.",n:"A fixed timeline, with every stage inspected, means you know what to expect. Want a date for your project?",b:[WAB('the timeline for my project'),CALL,ASK('Contact us','contact')]},
+    process:{t:"Here is how we work:",n:"Nothing starts on site until you approve, so you always know where things stand. Ready to begin?",l:['Consultation: we meet, understand your needs and budget, and measure the site','Quotation: a clear, upfront quote','Commencement: a small advance confirms the project and starts the design','Design and approval: nothing starts on site until you approve','Execution: built to a fixed timeline, every stage inspected','Handover: final quality checks, then a space ready to live in'],b:[WAB('starting a project'),CALL]},
     about:{t:"Lumen & Archue is an interior design, elevation and fabrication studio founded by Preethi Ranganathan. One dedicated team designs, builds and delivers. Light, colour, space.",b:[WAB(),CALL]},
     projects:{t:"You can browse every photo in the Gallery, by room:",b:[GAL('Living','living'),GAL('Kitchen','kitchen'),GAL('Bedroom','bedroom'),GAL('Commercial','commercial'),GAL('Fabrication','fabrication')]},
     hours:{t:"I don't have set hours to share here. The quickest way to reach the team is a call or a WhatsApp message.",b:[CALL,WAB(),ASK('Contact us','contact')]},
@@ -1792,6 +1797,7 @@ if(fine&&!calm){
     if(a.l){const ul=el('ul');a.l.forEach(x=>ul.appendChild(el('li',null,x)));m.appendChild(ul)}
     if(a.t2)m.appendChild(el('p',null,a.t2)).style.margin='8px 0 0';
     // Call and WhatsApp buttons appear only in the Contact answer; other answers carry just their extra buttons (photos, related topics, Contact)
+    if(a.n){const nd=el('div','cb-nudge-in',a.n);m.appendChild(nd)}
     const extra=(a.b||[]).filter(x=>a.cta||(x.cls!=='cb-a-call'&&x.cls!=='cb-a-wa'));
     if(extra.length)m.appendChild(actions(extra));
     return m;
