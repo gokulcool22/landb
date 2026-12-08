@@ -1960,13 +1960,23 @@ $$('.hw-card[data-go]').forEach(a=>a.addEventListener('click',e=>{
            'teal-oak':['Teal & Oak','img/wr-teal-oak']};
   const dots=[...card.querySelectorAll('.wp-dot')];
   const label=k=>{ask.href='https://wa.me/919025284259?text='+encodeURIComponent('Hello Lumen & Archue, I like the '+F[k][0]+' wardrobe finish. Can you tell me more?');name.textContent=F[k][0]};
+  const SET=base=>base+'-360.jpg 360w, '+base+'-640.jpg 640w, '+base+'.jpg 1050w';
+  // warm the cache for all five finishes once the page is idle, so swaps are instant
+  const warm=()=>Object.values(F).forEach(([,base])=>{const i=new Image();i.src=base+'-640.jpg'});
+  if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:3000});else setTimeout(warm,1500);
+  let seq=0;
   function pick(k,btn){
     if(btn){dots.forEach(b=>b.setAttribute('aria-pressed',b===btn))}
-    const base=F[k][1];
-    const swap=()=>{img.srcset=base+'-360.jpg 360w, '+base+'-640.jpg 640w, '+base+'.jpg 1050w';img.src=base+'-640.jpg';label(k)};
-    if(quiet){swap();return}
+    const base=F[k][1], my=++seq;
+    label(k);
+    // decode the new photo off-screen first, so the visible swap never shows an empty frame
+    const pre=new Image();
+    pre.srcset=SET(base);pre.sizes=img.sizes;
+    const loaded=new Promise(res=>{pre.onload=res;pre.onerror=res;if(pre.complete)res()});
+    const show=()=>{if(my!==seq)return;img.srcset=SET(base);img.src=base+'-640.jpg';img.classList.remove('wp-out')};
+    if(quiet){loaded.then(show);return}
     img.classList.add('wp-out');
-    setTimeout(()=>{swap();requestAnimationFrame(()=>img.classList.remove('wp-out'))},220);
+    Promise.all([loaded,new Promise(r=>setTimeout(r,220))]).then(show);
   }
   dots.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.f,b)));
   label('cream-walnut');
