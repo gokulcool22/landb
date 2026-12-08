@@ -487,6 +487,12 @@ footer .cp.done::after{background:#fff;color:var(--indigo)}
 .svc-all{margin-top:clamp(36px,5vw,56px)}
 .svc-all ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
 .svc-all li{font-size:.84rem;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+/* phone: a tight two-column list with hairline rules instead of pills */
+@media(max-width:820px){
+  .svc-all{margin-top:28px}
+  .svc-all ul{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .svc-all li{padding:10px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:.8rem;line-height:1.35;color:var(--indigo)}
+}
 /* Designs: a clean list of projects, each pointing to its photos in the Gallery */
 .project .num{font-size:1.5rem;margin:2px 0 0}
 .pbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px clamp(24px,5vw,72px);align-items:start}
