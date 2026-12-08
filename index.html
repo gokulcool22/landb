@@ -890,6 +890,21 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
 .cb-lead-f button:focus-visible,.cb-lead-f input:focus-visible{outline:3px solid #E7C27A;outline-offset:2px}
 .cb-lead-e{display:block;min-height:1em;margin-top:6px;color:#8A3B2E;font-size:.8rem}
 .cb-lead>span+span{display:block;margin-top:10px}
+
+/* wardrobe finish picker: one room, five finishes, tap a swatch */
+.wpick .wp-img{transition:opacity .3s ease,transform .3s ease}
+.wpick .wp-img.wp-out{opacity:.25;transform:scale(1.015)}
+.wp-sw{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.wp-dot{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid #fff;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--line),inset 0 0 0 1px rgba(46,49,86,.08);transition:box-shadow .25s,transform .25s}
+.wp-dot:hover{transform:scale(1.08)}
+.wp-dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--indigo)}
+.wp-dot:focus-visible{outline:3px solid #E7C27A;outline-offset:3px}
+.wp-name{font-family:var(--serif);font-size:1.3rem;color:var(--indigo);margin:12px 0 0}
+.wp-ask{margin-top:14px;display:inline-flex}
+.wpick{flex-direction:column}
+.wpick .wp-img{flex:none;width:100%;height:auto;min-height:0;aspect-ratio:1/1;object-position:50% 62%}
+.wpick .pbody{flex:1}
+@media(prefers-reduced-motion:reduce){.wpick .wp-img,.wp-dot{transition:none}.wpick .wp-img.wp-out{transform:none}}
 </style>
 <script>try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!sessionStorage.getItem("introSeen"))document.documentElement.classList.add("intro")}catch(e){}</script>
 </head>
@@ -1105,6 +1120,19 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
             <p>Floor-to-ceiling wardrobe walls with a built-in study desk, each in its own colour: teal with warm timber, navy with fluted cream doors, and soft peach with arch-shaped panels. Cove lighting overhead and a lit shelf over each desk finish the room.</p>
             <div class="tags"><span>Custom Wardrobes</span><span>Study Desks</span><span>Cove Lighting</span></div>
             <button type="button" class="plink" data-proj="project-8" aria-label="View 3 photos of Colour-Led Wardrobe Walls">View 3 photos <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </div>
+      </article>
+      <article class="project rv wpick" id="project-9">
+        <img class="pcover wp-img" id="wpImg" src="img/wr-cream-walnut-640.jpg" srcset="img/wr-cream-walnut-360.jpg 360w, img/wr-cream-walnut-640.jpg 640w, img/wr-cream-walnut.jpg 1050w" sizes="(max-width:700px) 82vw, (max-width:1100px) 50vw, 380px" width="1050" height="1400" alt="Wardrobe in the selected finish" loading="lazy" decoding="async" />
+        <span class="num">09</span>
+        <div class="pbody">
+          <h3>Wardrobes in your finish</h3>
+          <div class="pdesc">
+            <p>One planned wardrobe, five finishes. Tap a swatch to see it in the room.</p>
+            <div class="wp-sw" role="group" aria-label="Choose a finish"><button type="button" class="wp-dot" data-f="blush-kids" style="--c:#E2B6B2" aria-label="Blush · Kids" aria-pressed="false"></button><button type="button" class="wp-dot" data-f="blush-ivory" style="--c:#EBCFC9" aria-label="Blush & Ivory" aria-pressed="false"></button><button type="button" class="wp-dot" data-f="cream-walnut" style="--c:#EFE4D2" aria-label="Cream & Walnut" aria-pressed="true"></button><button type="button" class="wp-dot" data-f="ivory-walnut" style="--c:#F4F1EA" aria-label="Ivory & Walnut" aria-pressed="false"></button><button type="button" class="wp-dot" data-f="teal-oak" style="--c:#2F6F73" aria-label="Teal & Oak" aria-pressed="false"></button></div>
+            <p class="wp-name" id="wpName" aria-live="polite">Cream &amp; Walnut</p>
+            <a class="btn ghost wp-ask" id="wpAsk" href="https://wa.me/919025284259" target="_blank" rel="noopener">Ask about this finish</a>
           </div>
         </div>
       </article>
@@ -1759,6 +1787,7 @@ if(fine&&!calm){
     projects:{t:"You can browse every photo in the Gallery, by room:",b:[GAL('Living','living'),GAL('Kitchen','kitchen'),GAL('Bedroom','bedroom'),GAL('Commercial','commercial'),GAL('Fabrication','fabrication')]},
     hours:{t:"I don't have set hours to share here. The quickest way to reach the team is a call or a WhatsApp message.",b:[CALL,WAB(),ASK('Contact us','contact')]},
     thanks:{t:"You're welcome! If you would like to talk it through, we are one tap away.",b:[CALL,WAB()]},
+    wardrobe:{t:"Our wardrobes can be made in several finishes, and the same planned design works in each. Tap the swatches in Designs to see them in a room.",b:[WAB('a wardrobe finish'),CALL]},
     homes:{t:"We design homes and boutique spaces, each one planned around how you live, never copied from a template.",b:[WAB('a home design'),CALL,ASK('See our photos','projects')]},
     details:{t:"Materials, finishes and aftercare depend on your project, so the team will go through the options with you. They can answer that directly.",b:[WAB('materials and aftercare'),CALL]},
     fallback:{t:"I'm not sure I have that. The team can answer it directly, by call or WhatsApp.",b:[CALL,WAB(),ASK('Contact us','contact'),ASK('Our services','services')]}
@@ -1770,8 +1799,9 @@ if(fine&&!calm){
     ['pricing',/pric|cost|budget|quote|quotation|rate|charge|how much|estimate|advance|payment|afford/i],
     ['timeline',/how long|timeline|duration|days|weeks|months|deadline|delivery|handover|ready by|time (taken|take)/i],
     ['process',/process|steps?|how do you|how does|work with you|procedure|start|consult|measure/i],
-    ['details',/warrant|guarantee|material|brand|supplier|laminate|hardware|finish|granite|marble|quartz|aftercare|maintenance|after.?sales/i],
+    ['details',/warrant|guarantee|material|brand|supplier|laminate|hardware|granite|marble|quartz|aftercare|maintenance|after.?sales/i],
     ['kitchen',/kitchen|modular|cook/i],
+    ['wardrobe',/finish|colou?r|swatch|shade|kids?/i],
     ['bedroom',/wardrobe|bedroom|kids?|study|closet/i],
     ['living',/living|tv|pooja|puja|feature wall|hall|panel/i],
     ['commercial',/commercial|shop|showroom|retail|boutique|sales office|workplace|office design|restaurant|cafe/i],
@@ -1910,6 +1940,26 @@ $$('.hw-card[data-go]').forEach(a=>a.addEventListener('click',e=>{
     el.before(b);
     b.addEventListener('click',()=>{const o=el.classList.toggle('open');b.setAttribute('aria-expanded',o);if(o)$$('.rv',el).forEach(x=>x.classList.add('in'))});
   });
+})();
+(function(){
+  const card=document.getElementById('project-9');if(!card)return;
+  const img=document.getElementById('wpImg'),name=document.getElementById('wpName'),ask=document.getElementById('wpAsk');
+  const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const F={'blush-kids':['Blush · Kids','img/wr-blush-kids'],'blush-ivory':['Blush & Ivory','img/wr-blush-ivory'],
+           'cream-walnut':['Cream & Walnut','img/wr-cream-walnut'],'ivory-walnut':['Ivory & Walnut','img/wr-ivory-walnut'],
+           'teal-oak':['Teal & Oak','img/wr-teal-oak']};
+  const dots=[...card.querySelectorAll('.wp-dot')];
+  const label=k=>{ask.href='https://wa.me/919025284259?text='+encodeURIComponent('Hello Lumen & Archue, I like the '+F[k][0]+' wardrobe finish. Can you tell me more?');name.textContent=F[k][0]};
+  function pick(k,btn){
+    if(btn){dots.forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+    const base=F[k][1];
+    const swap=()=>{img.srcset=base+'-360.jpg 360w, '+base+'-640.jpg 640w, '+base+'.jpg 1050w';img.src=base+'-640.jpg';label(k)};
+    if(quiet){swap();return}
+    img.classList.add('wp-out');
+    setTimeout(()=>{swap();requestAnimationFrame(()=>img.classList.remove('wp-out'))},220);
+  }
+  dots.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.f,b)));
+  label('cream-walnut');
 })();
 </script>
 </body>
