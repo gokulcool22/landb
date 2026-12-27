@@ -1,0 +1,7 @@
+{
+  "name": "landb-checks",
+  "private": true,
+  "description": "Browser checks for the site. The site itself has no build step.",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.63.0" }
+}
