@@ -883,6 +883,7 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){.mqt{animation:none;width:auto;justify-content:center;flex-wrap:wrap;row-gap:10px}.mqg[aria-hidden]{display:none}.mqg{flex-wrap:wrap;justify-content:center}}
 
 /* chat: one warm line on the answers where a visitor is weighing a project */
+.cb-m .cb-part{margin:10px 0 0}.cb-m .cb-for{margin:0 0 4px;font-weight:600}
 .cb-nudge-in{margin-top:10px;padding:10px 12px;border-radius:12px;border-left:2px solid #C5A25B;background:rgba(197,162,91,.12);color:#2E3156;font-size:.86rem;line-height:1.5;font-style:italic;animation:nudgeIn .6s cubic-bezier(.22,1,.36,1) both}
 @keyframes nudgeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cb-nudge-in{animation:none}}
@@ -1853,6 +1854,7 @@ if(fine&&!calm){
   const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent("Hello Lumen & Archue, "+(t||"I'm looking to enquire about interior design."));
   const ABOUT_MSG="I'd like to ask about ";
   let lastQ=null;   // the last question the visitor typed; cleared when they tap a topic
+  let lastSubs=[];  // the rooms last asked about, so "how much?" keeps its subject
   let qCount=0,lastAsk=null,leadShown=false;
   try{leadShown=sessionStorage.getItem('cbLead')==='1'}catch(e){}
   const msgFor=topic=>((topic?ABOUT_MSG+topic+'.':'')+(lastQ?' My question was: "'+lastQ.slice(0,120)+'"':'')).trim()||null;
@@ -1889,32 +1891,117 @@ if(fine&&!calm){
     details:{t:"Materials, finishes and aftercare depend on your project, so the team will go through the options with you. They can answer that directly.",b:[WAB('materials and aftercare'),CALL]},
     fallback:{t:"I'm not sure I have that. The team can answer it directly, by call or WhatsApp.",b:[CALL,WAB(),ASK('Contact us','contact'),ASK('Our services','services')]}
   };
-  const RULES=[
-    ['hello',/^\s*(hi+|hello|hey|namaste|vanakkam|good (morning|afternoon|evening))\b/i],
-    ['contact',/phone|call|number|contact|whats ?app|e-?mail|mail|reach|talk to|speak/i],
-    ['location',/where|locat|address|area|city|cities|serve|kerala|tamil|karnataka|bangalore|bengaluru|chennai|kochi|coimbatore|office|studio|map|visit|near/i],
-    ['pricing',/pric|cost|budget|quote|quotation|rate|charge|how much|estimate|advance|payment|afford/i],
-    ['timeline',/how long|timeline|duration|days|weeks|months|deadline|delivery|handover|ready by|time (taken|take)/i],
-    ['process',/process|steps?|how do you|how does|work with you|procedure|start|consult|measure/i],
-    ['details',/warrant|guarantee|material|brand|supplier|laminate|hardware|granite|marble|quartz|aftercare|maintenance|after.?sales/i],
-    ['kitchen',/kitchen|modular|cook/i],
-    ['wardrobe',/finish|colou?r|swatch|shade|kids?/i],
-    ['bedroom',/wardrobe|bedroom|kids?|study|closet/i],
-    ['living',/living|tv|pooja|puja|feature wall|hall|panel/i],
-    ['commercial',/commercial|shop|showroom|retail|boutique|sales office|workplace|office design|restaurant|cafe/i],
-    ['fabrication',/sign|fabricat|metal|cnc|branding|steel/i],
-    ['elevation',/elevation|exterior|facade|façade|outside/i],
-    ['visual',/3d|visuali[sz]/i],
-    ['lighting',/ceiling|lighting|light|led|cove/i],
-    ['furniture',/furniture|carpent|joinery/i],
-    ['layout',/layout|plan(ning)?|space plan/i],
-    ['hours',/hours|open|timing|available|availability|when can/i],
-    ['about',/who|about|founder|preethi|team|lumen|archue|company/i],
-    ['homes',/\bhomes?\b|house|villa|apartment|flat|bungalow|duplex|penthouse|residen/i],
-    ['projects',/project|portfolio|photo|gallery|example|idea|inspiration|design/i],
-    ['services',/service|offer|provide|do you do|what do you|what work|kind of|help/i],
-    ['thanks',/thank|thanks|great|ok(ay)?\b|nice/i]
+  // Free, rule-based matching: nothing typed here is sent anywhere. Every topic is scored, then the best one or two are answered.
+  // PHRASES are read first and use up their words; WORDS are topic -> weight -> words. A weight of 1 only counts when nothing stronger is found.
+  const PHRASES=[
+    [null,0,/\bwhere to\b|\bcome home\b/g],   // not about location or homes
+    ['location',3,/\b(your|ur|have an?|any) (office|studio|showroom|shop|branch)\b|\bsite visit\b/g],
+    ['homes',3,/\benga (veedu|veetu|veettu)\b|\b\d ?bhk\b/g],
+    ['pricing',3,/\bhow much\b|\bprice list\b/g],
+    ['timeline',3,/\bhow long\b|\bhow soon\b|\bwhen (will|would)\b|\bhow many (days|weeks|months)\b|\bready by\b|\btime (taken|take)\b/g],
+    ['contact',3,/\b(talk|speak) (to|with)\b|\bget in touch\b|\bwhats ?app\b|\be ?mail\b/g],
+    ['process',3,/\bhow (do|can|should) (i|we) (start|begin)\b|\bhow (do|does) (you|it|this) work\b|\bwork with you\b|\bget started\b/g],
+    ['hours',3,/\b(are|r) (you|u) open\b|\bopening (hours|time|times)\b|\b(working|office|business) hours\b/g],
+    ['projects',3,/\b(your|ur|past|previous|recent) (work|works|projects|designs)\b/g],
+    ['services',2,/\bwhat (all )?(do|can) you (do|offer|provide)\b/g],
+    ['about',2,/\babout (you|your|the|lumen)\b|\bwho (are|is|r) (you|u|the|your)\b|\bwho (runs|owns|started|founded)\b/g],
+    ['commercial',3,/\boffice (interiors?|designs?|space|fit ?outs?)\b|\bsales office\b/g],
+    ['fabrication',3,/\b(name|sign) ?boards?\b/g],
+    ['lighting',3,/\bfalse ceilings?\b/g],
+    ['living',3,/\bliving rooms?\b|\bfeature walls?\b/g],
+    ['layout',3,/\b(floor|space|room|house|home|the) plan(s|ning)?\b/g],
+    ['details',3,/\bafter ?(care|sales)\b/g]
   ];
+  const WORDS={
+    kitchen:{3:'kitchen modular samayal adukkala adige',2:'cook cooking countertop pantry'},
+    bedroom:{3:'wardrobe bedroom closet almirah',2:'kids children study'},
+    living:{3:'living tv television pooja puja mandir hall',2:'panel panelling paneling'},
+    commercial:{3:'commercial corporate retail boutique restaurant cafe',2:'shop showroom workplace clinic salon hotel',1:'office'},
+    fabrication:{3:'sign signage signboard fabrication fabricate metal cnc branding steel',2:'gate railing grill staircase'},
+    elevation:{3:'elevation exterior facade façade outside cladding'},
+    visual:{3:'3d visualisation visualization visualise visualize'},
+    lighting:{3:'ceiling lighting led cove',2:'light spotlight'},
+    furniture:{3:'furniture carpenter carpentry joinery',2:'sofa cot'},
+    layout:{3:'layout',1:'plan'},
+    homes:{2:'home house villa apartment flat bungalow duplex penthouse residence residential veedu veetu mane bhk'},
+    pricing:{3:'price pricing cost budget quote quotation rate charge estimate advance payment afford affordable expensive emi instalment installment evlo evvalavu evalavu ethra eshtu'},
+    timeline:{3:'timeline duration days weeks months deadline',2:'delivery handover',1:'finished completed'},
+    location:{3:'where location located address city cities enga evide elli',2:'kerala tamil tamilnadu nadu karnataka bangalore bengaluru chennai kochi cochin coimbatore madurai mysore mysuru trivandrum hyderabad mumbai delhi pune map visit serve',1:'area'},
+    contact:{3:'phone call contact mail reach',2:'number mobile'},
+    process:{3:'process steps procedure consult consultation measure measurement',2:'meet',1:'start'},
+    details:{3:'warranty guarantee material brand supplier laminate plywood hardware granite marble quartz maintenance'},
+    wardrobe:{3:'finish finishes colour color swatch shade matte glossy'},
+    hours:{3:'hours timing timings',2:'sunday holiday',1:'open available availability'},
+    about:{3:'founder owner preethi',2:'company lumen archue',1:'team'},
+    projects:{2:'portfolio photo picture gallery inspiration',1:'project design designer example idea'},
+    services:{2:'service offer provide',1:'interior help'},
+    hello:{1:'hi hii hello hey namaste vanakkam morning afternoon evening'},
+    thanks:{1:'thank thanks great ok okay nice nandri'}
+  };
+  const VOCAB=new Map();
+  Object.entries(WORDS).forEach(([t,byW])=>Object.entries(byW).forEach(([w,list])=>list.split(' ').forEach(x=>VOCAB.set(x,[t,+w]))));
+  // real words that sit one letter away from a topic word
+  const NOT_TYPOS=new Set('quite change glass sturdy could would there their these those three about place point store stairs paint'.split(' '));
+  const SUBJECTS=['kitchen','bedroom','living','commercial','fabrication','elevation','visual','lighting','furniture','layout','wardrobe','homes'];
+  // questions that can be asked about a room, and how the second half of a two-part answer opens
+  const ON={pricing:'On price: ',timeline:'On timing: ',details:'On materials: ',process:'How we work: ',location:'On location: ',contact:'To reach us: ',hours:''};
+  const FOR={kitchen:'a modular kitchen',bedroom:'wardrobes and bedrooms',living:'living and feature walls',commercial:'a commercial space',fabrication:'signage and fabrication',elevation:'exterior design and elevation',visual:'3D visualisation',lighting:'false ceiling and lighting',furniture:'custom furniture',layout:'space planning',wardrobe:'a wardrobe finish',homes:'a home design'};
+  const NAMES={kitchen:'Kitchens',bedroom:'Wardrobes & bedrooms',living:'Living & feature walls',commercial:'Commercial spaces',fabrication:'Signage & fabrication',elevation:'Elevation',visual:'3D visualisation',lighting:'Ceiling & lighting',furniture:'Custom furniture',layout:'Space planning',wardrobe:'Wardrobe finishes',homes:'Homes',pricing:'Pricing',timeline:'Timeline',location:'Location',contact:'Contact us',process:'How we work',details:'Materials',hours:'Contact us',about:'About us',projects:'Our photos',services:'Our services'};
+  // letters to add, drop, change or swap to turn one word into the other
+  function editDistance(a,b){
+    const d=[];
+    for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++){
+      if(!i){d[0][j]=j;continue}
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+    }}
+    return d[a.length][b.length];
+  }
+  function lookUp(w){
+    const known=VOCAB.get(w)||(w.length>3&&w.endsWith('s')&&VOCAB.get(w.slice(0,-1)));
+    if(known)return known;
+    if(w.length<5||NOT_TYPOS.has(w))return null;
+    let best=null,bd=9;
+    VOCAB.forEach((v,x)=>{
+      if(x.length<5||x[0]!==w[0])return;
+      const d=editDistance(w,x);
+      if(d<=(Math.min(w.length,x.length)>=8?2:1)&&d<bd){bd=d;best=v}
+    });
+    return best;
+  }
+  // -> {keys: topics to answer, near: closest topics when unsure}
+  function understand(text){
+    let t=' '+text.toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
+    if(/\b(for rent|rental|to let|gold rate|job|jobs|vacancy|vacancies)\b/.test(t))return {keys:[],near:[]};   // things a visitor may ask that we don't do
+    const score={},add=(k,w)=>{score[k]=(score[k]||0)+w};
+    PHRASES.forEach(([k,w,re])=>{t=t.replace(re,()=>{if(k)add(k,w);return ' '})});
+    const words=t.split(' ').filter(Boolean);
+    words.forEach(w=>{const hit=lookUp(w);if(hit)add(...hit)});
+    const order=Object.keys(score).sort((a,b)=>score[b]-score[a]);
+    if(!order.length){
+      const near={};
+      words.filter(w=>w.length>4&&!NOT_TYPOS.has(w)).forEach(w=>VOCAB.forEach(([k],x)=>{
+        if(x.length<5||x.slice(0,2)!==w.slice(0,2)||!NAMES[k])return;
+        const like=1-editDistance(w,x)/Math.max(w.length,x.length);
+        if(like>=.5)near[k]=Math.max(near[k]||0,like);
+      }));
+      return {keys:[],near:Object.keys(near).sort((a,b)=>near[b]-near[a]).slice(0,2)};
+    }
+    const strong=order.filter(k=>score[k]>1);
+    if(!strong.length)return {keys:[order.find(k=>k!=='hello'&&k!=='thanks')||order[0]],near:[]};
+    let subs=strong.filter(k=>SUBJECTS.includes(k));
+    const asks=strong.filter(k=>k in ON),drop=k=>{subs=subs.filter(x=>x!==k)};
+    if(subs.length>1)drop('homes');
+    if(subs.includes('fabrication')){drop('commercial');drop('lighting')}   // an LED name board for a shop
+    if(asks.includes('timeline')&&!subs.includes('bedroom'))drop('wardrobe');   // "finish" as in finish the work
+    if(subs.join()==='homes'&&strong.includes('projects'))return {keys:['projects'],near:[]};
+    if(subs.includes('wardrobe')){
+      if(subs.includes('bedroom'))drop('bedroom');
+      else if(subs.length>1){drop('wardrobe');if(!asks.includes('details'))asks.push('details')}   // colours of something other than a wardrobe
+    }
+    if(subs.length)return {keys:[...(asks.length?subs.slice(0,3):subs.slice(0,2)),...asks.slice(0,1)],near:[]};
+    return {keys:asks.length?asks.slice(0,2):strong.slice(0,1),near:[]};
+  }
   const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let open=false,seen=false,started=false;
   try{seen=sessionStorage.getItem('cbNudgeSeen')==='1'}catch(e){}
@@ -1934,22 +2021,44 @@ if(fine&&!calm){
     });
     return box;
   }
-  function bot(key){
-    const a=A[key]||A.fallback,m=el('div','cb-m bot');
-    m.appendChild(el('span',null,a.t));
-    if(a.l){const ul=el('ul');a.l.forEach(x=>ul.appendChild(el('li',null,x)));m.appendChild(ul)}
-    if(a.t2)m.appendChild(el('p',null,a.t2)).style.margin='8px 0 0';
-    // Call and WhatsApp buttons appear only in the Contact answer; other answers carry just their extra buttons (photos, related topics, Contact)
-    if(a.n){const nd=el('div','cb-nudge-in',a.n);m.appendChild(nd)}
-    const extra=(a.b||[]).filter(x=>a.cta||(x.cls!=='cb-a-call'&&x.cls!=='cb-a-wa')).map(x=>x.cls==='cb-a-wa'?Object.assign({},x,{href:wa(msgFor(x.topic))}):x);
+  const list=xs=>xs.length>1?xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1]:xs[0];
+  const waTopic=k=>{const w=((A[k]||{}).b||[]).find(x=>x.cls==='cb-a-wa');return w&&w.topic};
+  // what the WhatsApp message is about; a contact or unsure reply carries the room asked about earlier
+  const topicOf=(keys,about)=>{
+    const all=[...(about||[]),...keys],carry=!all.some(k=>SUBJECTS.includes(k))&&(!all.length||all.includes('contact'));
+    return list([...(carry?lastSubs:[]),...all].map(waTopic).filter(Boolean));
+  };
+  // keys: the topics to answer together; about: rooms the question is about, named in an opening line instead of answered in full
+  function bot(keys,about,near){
+    keys=[].concat(keys);
+    const m=el('div','cb-m bot'),sure=A[keys[0]],parts=sure?keys.map(k=>A[k]):[A.fallback];
+    m.dataset.topic=(sure?[...(about||[]),...keys]:['fallback']).join('+');
+    if(about&&about.length)m.appendChild(el('p','cb-for','For '+list(about.map(k=>FOR[k]))+':'));
+    parts.forEach((a,i)=>{
+      const t=(i&&ON[keys[i]]||'')+a.t;
+      m.appendChild(i?el('p','cb-part',t):el('span',null,t));
+      if(a.l){const ul=el('ul');a.l.forEach(x=>ul.appendChild(el('li',null,x)));m.appendChild(ul)}
+      if(a.t2)m.appendChild(el('p','cb-part',a.t2));
+    });
+    // Call and WhatsApp buttons appear only in the Contact answer and WhatsApp when unsure; other answers carry just their extra buttons (photos, related topics, Contact)
+    const nudge=parts.map(a=>a.n).filter(Boolean).pop();
+    if(nudge)m.appendChild(el('div','cb-nudge-in',nudge));
+    const cta=parts.some(a=>a.cta),topic=topicOf(keys,about);
+    let extra=[...(about||[]).flatMap(k=>A[k].b.filter(x=>x.gal)),...parts.flatMap(a=>a.b||[])]
+      .filter(x=>x.cls==='cb-a-call'?cta:x.cls==='cb-a-wa'?cta||!sure:true);
+    if(near&&near.length){
+      m.appendChild(el('p','cb-part','Or did you mean one of these?'));
+      extra=[...near.map(k=>ASK(NAMES[k],k)),...extra.filter(x=>x.cls==='cb-a-wa')];
+    }
+    extra=extra.filter((x,i)=>extra.findIndex(y=>y.t===x.t)===i).map(x=>x.cls==='cb-a-wa'?Object.assign({},x,{href:wa(msgFor(topic))}):x);
     if(extra.length)m.appendChild(actions(extra));
     return m;
   }
-  function reply(key){
+  function reply(keys,about,near){
     const dots=el('div','cb-m bot cb-dots');dots.append(el('i'),el('i'),el('i'));log.appendChild(dots);toBottom();
-    setTimeout(()=>{dots.remove();log.appendChild(bot(key));toBottom()},quiet?0:380);
-    const w=A[key]&&A[key].b&&A[key].b.find(x=>x.cls==='cb-a-wa');
-    setWa(msgFor(w&&w.topic));
+    const m=bot(keys,about,near);
+    setTimeout(()=>{dots.remove();log.appendChild(m);toBottom()},quiet?0:380);
+    setWa(msgFor(topicOf(keys,about)));
   }
   function showLead(){
     if(leadShown)return;leadShown=true;try{sessionStorage.setItem('cbLead','1')}catch(e){}
@@ -1975,8 +2084,13 @@ if(fine&&!calm){
     lastQ=key?null:text;lastAsk=text;qCount++;
     if(qCount===3&&!leadShown)setTimeout(showLead,1400);
     log.appendChild(el('div','cb-m me',text));toBottom();
-    if(!key){key='fallback';for(const [k,re] of RULES){if(re.test(text)){key=k;break}}}
-    reply(key);
+    if(key){if(key!=='contact')lastSubs=SUBJECTS.includes(key)?[key]:[];reply([key]);return}
+    const {keys,near}=understand(text),subs=keys.filter(k=>SUBJECTS.includes(k)),asks=keys.filter(k=>!SUBJECTS.includes(k));
+    if(subs.length)lastSubs=subs;
+    if(!keys.length)reply([],null,near);
+    else if(subs.length>1&&asks.length)reply(asks,subs);
+    else if(!subs.length&&lastSubs.length&&['pricing','timeline','details','process'].includes(keys[0]))reply(keys,lastSubs);   // "how much?" after a kitchen answer
+    else reply(keys);
   }
   function buildQuick(){
     quick.textContent='';

@@ -15,6 +15,14 @@ test.afterEach(() => { expect(problems).toEqual([]); });
 
 const open = page => page.goto('/index.html', { waitUntil: 'load' });
 const isPhone = info => info.project.name === 'phone';
+// resolves once the page has stayed still for a quarter of a second
+const scrollSettled = page => page.evaluate(() => new Promise(done => {
+  let last = scrollY, since = performance.now();
+  (function look() {
+    if (scrollY !== last) { last = scrollY; since = performance.now(); }
+    if (performance.now() - since > 250) done(); else requestAnimationFrame(look);
+  })();
+}));
 async function scrollThrough(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 600) {
@@ -46,6 +54,8 @@ test('the menu goes to each section', async ({ page }, info) => {
     await page.locator(`#links a[href="#${id}"]`).or(page.locator('#navCta').filter({ visible: id === 'contact' })).first().click({ noWaitAfter: true });
     if (isPhone(info)) await expect(page.locator('#links')).not.toHaveClass(/open/);
     await expect(page.locator('#' + id)).toBeInViewport({ timeout: 10000 });
+    await scrollSettled(page);   // jumping back mid-glide would leave the page partway down
+    await expect(page.locator('#' + id)).toBeInViewport();
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   }
