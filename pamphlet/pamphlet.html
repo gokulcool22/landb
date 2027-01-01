@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen &amp; Archue: interior design, elevation and fabrication</title>
+<!-- Source of files/lumen-and-archue-pamphlet.pdf. After editing, run: node pamphlet/build.js -->
+<style>
+@font-face{font-family:Cormorant;src:url(../fonts/cormorant-garamond.woff2);font-weight:400 600}
+@font-face{font-family:Cormorant;src:url(../fonts/cormorant-garamond-italic.woff2);font-weight:400 500;font-style:italic}
+@font-face{font-family:Jakarta;src:url(../fonts/plus-jakarta-sans.woff2);font-weight:300 600}
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#2E3156;--gold:#E7C27A;--bronze:#8A6420;--ivory:#FAF7F2;--ink:#4a4d6d}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:400 14.5pt/1.5 Jakarta,sans-serif;color:var(--ink);word-spacing:.07em}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;padding:17mm 16mm;background:var(--ivory);break-after:page}
+.page:last-child{break-after:auto}
+.navy{background:var(--navy);color:#E9E6EE}
+h1,h2,h3{font-family:Cormorant,serif;font-weight:500;color:var(--navy);line-height:1.05}
+.navy h1,.navy h2,.navy h3{color:#fff}
+em{color:var(--bronze)}.navy em{color:var(--gold)}
+h2{font-size:43pt}
+img{display:block;object-fit:cover}
+a{color:inherit;text-decoration:none}
+
+/* 1 cover */
+.cover{text-align:center;padding-top:15mm}
+.cover .logo{height:41mm;margin:0 auto}
+.arch{position:absolute;left:30mm;right:30mm;bottom:0;height:168mm;border-radius:75mm 75mm 0 0;overflow:hidden}
+.arch img{width:100%;height:100%;object-position:50% 60%}
+.ring{position:absolute;border:.5mm solid var(--gold);border-bottom:0;bottom:0}
+.r1{left:25mm;right:25mm;height:173mm;border-radius:80mm 80mm 0 0}
+.r2{left:20mm;right:20mm;height:178mm;border-radius:85mm 85mm 0 0;opacity:.45}
+.cover h1{font-size:47pt;margin-top:7mm}
+.cover p{margin-top:3.5mm;font-size:14pt;color:#fff}
+
+/* 2 services */
+.lead{font-size:15.5pt;margin-top:4mm;max-width:150mm}
+.svc{display:grid;grid-template-columns:repeat(6,1fr);gap:6mm 5mm;margin-top:8mm}
+.svc div{grid-column:span 2}.svc .w{grid-column:span 3}
+.svc img{width:100%;height:74mm;border-radius:30mm 30mm 2mm 2mm}
+.svc .w img{height:63mm;border-radius:2mm}
+.svc h3{font-size:19.5pt;margin-top:2.5mm}
+.more{position:absolute;left:16mm;right:16mm;bottom:15mm;border-top:.3mm solid #cdbb95;padding-top:4.5mm}
+.more h3{font-size:19pt}
+.more ul{list-style:none;columns:2;margin-top:2mm;font-size:13.5pt;line-height:1.55}
+
+/* 3 work */
+.work{display:grid;grid-template-columns:repeat(6,1fr);gap:7mm 5mm;margin-top:8mm}
+.work figure{grid-column:span 2}
+.work img{width:100%;height:90mm;border-radius:2mm}
+.work .big{grid-column:span 4}.work .r img{height:96mm}
+figcaption{font:500 17.5pt/1.1 Cormorant,serif;color:var(--navy);margin-top:2.5mm}
+
+/* 4 process and contact */
+.steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9mm 10mm;margin-top:10mm;counter-reset:s}
+.steps li{counter-increment:s;border-top:.3mm solid rgba(231,194,122,.5);padding-top:3.5mm;font-size:14pt;line-height:1.45}
+.steps h3{font-size:21pt;margin-bottom:1.5mm}
+.steps h3::before{content:counter(s);color:var(--gold);margin-right:3mm}
+.card{position:absolute;left:0;right:0;bottom:0;height:121mm;background:var(--ivory);color:var(--ink);border-radius:105mm 105mm 0 0/34mm 34mm 0 0;padding:20mm 20mm 0}
+.card h2{color:var(--navy);font-size:35pt;text-align:center}.card em{color:var(--bronze)}
+.reach{display:flex;justify-content:space-between;align-items:flex-start;margin-top:9mm}
+.reach dl{display:grid;gap:3.2mm}
+.reach dt{font-size:11.5pt;color:var(--bronze);line-height:1.2}
+.reach dd{font-weight:600;font-size:15pt;color:var(--navy);line-height:1.3}
+.qr{width:40mm;text-align:center;font-size:11.5pt;line-height:1.3}
+.qr img{width:40mm;height:40mm;margin-bottom:2.5mm}
+.serve{position:absolute;left:0;right:0;bottom:9mm;text-align:center;font-size:12pt}
+</style>
+</head>
+<body>
+<section class="page navy cover">
+  <img class="logo" src="../img/logo/stacked-dark.svg" alt="Lumen &amp; Archue: Light, Colour, Space">
+  <h1>Rooms shaped by <em>space.</em></h1>
+  <p>Interior &nbsp;·&nbsp; Elevation &nbsp;·&nbsp; Fabrication</p>
+  <span class="ring r2"></span><span class="ring r1"></span>
+  <div class="arch"><img src="../img/green-kitchen.jpg" alt="Sage-green island kitchen"></div>
+</section>
+
+<section class="page">
+  <h2>What we <em>do</em></h2>
+  <p class="lead">Design and fabrication under one roof, from the first sketch to the final finish.</p>
+  <div class="svc">
+    <div><img src="../img/tv-wall-2.jpg" alt=""><h3>Living &amp; Feature Walls</h3></div>
+    <div><img src="../img/kitchen-3.jpg" alt=""><h3>Modular Kitchens</h3></div>
+    <div><img src="../img/kids-room.jpg" alt=""><h3>Wardrobes &amp; Bedrooms</h3></div>
+    <div class="w"><img src="../img/sales-office-1.jpg" alt=""><h3>Commercial Spaces</h3></div>
+    <div class="w"><img src="../img/ballroom-sign.jpg" alt=""><h3>Signage &amp; Fabrication</h3></div>
+  </div>
+  <div class="more">
+    <h3>Also part of our work</h3>
+    <ul><li>Exterior Design &amp; Elevation</li><li>Space Planning &amp; Layouts</li><li>3D Visualisation</li><li>Custom Furniture</li><li>False Ceiling &amp; Lighting Design</li><li>Metal &amp; CNC Work</li></ul>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Spaces built to be <em>felt.</em></h2>
+  <p class="lead">Every project is custom made around you, never copied from a template.</p>
+  <div class="work">
+    <figure class="big"><img src="../img/pooja-wall-unit.jpg" alt=""><figcaption>Pooja &amp; Display Wall Unit</figcaption></figure>
+    <figure><img src="../img/wardrobe-teal.jpg" alt=""><figcaption>Colour-Led Wardrobe Walls</figcaption></figure>
+    <figure class="r"><img src="../img/tv-wall-1.jpg" alt=""><figcaption>Slatted TV Wall</figcaption></figure>
+    <figure class="r"><img src="../img/green-kitchen-2.jpg" alt=""><figcaption>Sage-Green Island Kitchen</figcaption></figure>
+    <figure class="r"><img src="../img/sales-office-3.jpg" alt=""><figcaption>Site Sales Office</figcaption></figure>
+  </div>
+</section>
+
+<section class="page navy">
+  <h2>How we <em>work</em></h2>
+  <ol class="steps">
+    <li><h3>Consultation</h3>We meet, understand your needs and budget, and measure the site.</li>
+    <li><h3>Quotation</h3>A clear, upfront quote for your project.</li>
+    <li><h3>Commencement</h3>A small advance confirms your project and starts the design.</li>
+    <li><h3>Design and Approval</h3>We present your design; nothing starts on site until you approve.</li>
+    <li><h3>Execution</h3>Built to a fixed timeline, with every stage inspected.</li>
+    <li><h3>Handover</h3>Final quality checks, then a space ready to live in.</li>
+  </ol>
+  <div class="card">
+    <h2>Let's design a space you'll <em>love</em></h2>
+    <div class="reach">
+      <dl>
+        <div><dt>Call</dt><dd><a href="tel:+919025284259">+91 90252 84259</a></dd></div>
+        <div><dt>WhatsApp</dt><dd><a href="https://wa.me/919025284259?text=Hello%20Lumen%20%26%20Archue%2C%20I%27m%20looking%20to%20enquire%20about%20interior%20design.">+91 90252 84259</a></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:preethi.lumenarchue@gmail.com">preethi.lumenarchue@gmail.com</a></dd></div>
+        <div><dt>Website</dt><dd><a href="https://lumenandarchue.vercel.app/">lumenandarchue.vercel.app</a></dd></div>
+      </dl>
+      <a class="qr" href="https://lumenandarchue.vercel.app/"><img src="qr.svg" alt="QR code for lumenandarchue.vercel.app">Scan to see our gallery</a>
+    </div>
+    <p class="serve">Serving homes and workplaces across Tamil Nadu, Kerala and Karnataka</p>
+  </div>
+</section>
+</body>
+</html>

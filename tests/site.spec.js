@@ -90,7 +90,7 @@ test('every wardrobe finish can be chosen', async ({ page }) => {
 
 test('call and WhatsApp links use the right number', async ({ page }) => {
   await open(page);
-  const links = await page.evaluate(() => [...document.querySelectorAll('a[href^="tel:"],a[href*="wa.me"]')].map(a => a.getAttribute('href')));
+  const links = await page.evaluate(() => [...document.querySelectorAll('a[href^="tel:"],a[href*="wa.me"]:not(#pamShare)')].map(a => a.getAttribute('href')));
   expect(links.length).toBeGreaterThan(4);
   for (const href of links) expect(href).toContain(PHONE);
 });

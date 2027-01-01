@@ -71,6 +71,9 @@ const list = [
   ['asdf qwer', 'fallback'],
   ['do you have any job openings', 'fallback|contact'],
   ['can you repair my washing machine', 'fallback'],
+  ['do you have a brochure', 'pamphlet'],
+  ['send me kitchen catalouge', 'pamphlet'],
+  ['pdf pls', 'pamphlet'],
   // written by someone who had not seen the matching rules
   ["hii", 'hello'],
   ["vanakkam, anybody there?", 'hello'],
