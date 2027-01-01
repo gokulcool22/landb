@@ -136,22 +136,36 @@ test('phone slideshow changes slides', async ({ page }, info) => {
 test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
   test('content shows without movement', async ({ page }) => {
-    await page.clock.setFixedTime(new Date('2026-12-26T06:00:00Z'));
+    await page.clock.setFixedTime(new Date('2027-01-02T06:00:00Z'));
     await open(page);
     await expect(page.locator('#s2r')).not.toHaveClass(/\bon\b/);
-    await expect(page.locator('.xm-snow')).toHaveCount(0);
+    await expect(page.locator('.ny-t:visible')).toContainText('Happy New Year');
+    await expect(page.locator('.ny-f')).toHaveCount(0);
     await expect(page.locator('h1:visible')).toContainText('Rooms shaped by');
   });
 });
 
-test.describe('Christmas decorations', () => {
-  for (const [name, time, shown] of [
-    ['show until the end of 1 January, India time', '2027-01-01T18:29:00Z', true],
-    ['are gone from 2 January, India time', '2027-01-01T18:31:00Z', false],
-  ]) test(name, async ({ page }) => {
-    await page.clock.setFixedTime(new Date(time));
+test.describe('New Year greeting', () => {
+  test('plays once per visit, lets taps through and clears itself away', async ({ page }, info) => {
+    await page.clock.setFixedTime(new Date('2027-01-07T18:29:00Z'));
     await open(page);
-    await expect(page.locator('.xm-lights')).toHaveCount(shown ? 1 : 0);
-    await expect(page.locator('.xm-hi')).toHaveCount(shown ? 2 : 0);
+    const layers = page.locator('.ny');
+    await expect(layers).toHaveCount(isPhone(info) ? 1 : 3);
+    await expect(page.locator('.ny-t:visible')).toContainText('Happy New Year2027');
+    const blocked = await page.locator('.ny').first().evaluate(o => {
+      const r = o.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 3);
+      return !!hit.closest('.ny');
+    });
+    expect(blocked).toBe(false);
+    await expect(layers).toHaveCount(0, { timeout: 9000 });
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    await expect(layers).toHaveCount(0);
+  });
+  test('is gone from 8 January, India time', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-07T18:31:00Z'));
+    await open(page);
+    await page.waitForTimeout(1500);
+    await expect(page.locator('.ny')).toHaveCount(0);
   });
 });
