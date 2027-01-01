@@ -951,23 +951,19 @@ footer .fcontact svg.wa-logo{color:#25D366;width:20px;height:20px}
   .step.cur{border-color:rgba(231,194,122,.7)}
 }
 
-/* ===== Christmas (Dec 2026): menu-bar lights, gold snow on the hero photos, greeting in the strip.
-   The script at the end of the page adds all of it, and stops doing so on 2 January 2027, India time. Safe to delete after that. ===== */
-.xm-lights{position:absolute;top:calc(100% - 1px);left:0;right:0;pointer-events:none;opacity:0;transition:opacity .5s}
-.xm-lights svg{display:block;margin:0 auto;overflow:visible}
-.xm-c{fill:none;stroke:#2E3156;stroke-width:1.6}
-@media(max-width:820px){.xm-c{stroke:#C5A25B;stroke-width:1.2}}
-.xm-on .xm-lights{opacity:1}
-.lock .xm-lights{opacity:0;transition-duration:.15s}
-.xm-b{animation:xmGlow var(--t) ease-in-out var(--d) infinite alternate}
-.xm-snow{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.cine-frame .xm-snow{z-index:2}
-.xm-snow i{position:absolute;top:-14px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,var(--c) 25%,transparent 72%);animation:xmFall var(--t) linear var(--d) infinite}
-body:not(.xm-on) .xm-snow i,body:not(.xm-on) .xm-b,.cine.is-paused .xm-snow i{animation-play-state:paused}
-.mqg .xm-hi{color:var(--ochre-text);font-style:italic}
-@keyframes xmGlow{from{opacity:.45}to{opacity:1}}
-@keyframes xmFall{0%{transform:none;opacity:0}8%{opacity:.95}50%{transform:translate(var(--w),calc(var(--h)*.5))}88%{opacity:.95}100%{transform:translate(0,var(--h));opacity:0}}
-@media(prefers-reduced-motion:reduce){.xm-b{animation:none}.xm-snow{display:none}.xm-lights{transition:none}}
+/* ===== New Year 2027: one short firework moment over the hero photos, once per visit.
+   The script at the end of the page adds it, and stops doing so after 7 January 2027, India time. Safe to delete after that. ===== */
+.ny{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;animation:nyShow 5.6s ease both}
+.cine-frame .ny{z-index:2}/* behind the headline and buttons */
+.ny::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,34,61,.86),rgba(31,34,61,.62) 42%,transparent 72%)}
+.ny-t{position:absolute;left:12px;right:12px;top:21%;text-align:center;font:italic 500 clamp(1.7rem,8vw,2.2rem)/1.1 var(--serif);color:#FFF6E0;animation:nyText .9s .5s cubic-bezier(.22,1,.36,1) both}
+.ny-t b{display:block;margin-top:2px;font:500 1.5em/1 var(--serif);color:#F3CE7E}
+.ny-f{position:absolute;left:var(--x);top:var(--y)}
+.ny-f i{position:absolute;left:0;top:-1.5px;width:var(--l);height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c) 75%,#fff);opacity:0;transform-origin:0 50%;animation:nyBurst 1.7s var(--d) cubic-bezier(.2,.6,.4,1) both}
+@keyframes nyShow{0%,100%{opacity:0}9%,86%{opacity:1}}
+@keyframes nyText{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nyBurst{0%{opacity:0;transform:rotate(var(--a)) translateX(2px) scaleX(.2)}12%{opacity:1}55%{opacity:1;transform:translateY(3px) rotate(var(--a)) translateX(calc(var(--r)*.66)) scaleX(1)}100%{opacity:0;transform:translateY(14px) rotate(var(--a)) translateX(var(--r)) scaleX(.35)}}
+@media(prefers-reduced-motion:reduce){.ny,.ny-t{animation:none}}
 </style>
 <script>try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!sessionStorage.getItem("introSeen"))document.documentElement.classList.add("intro")}catch(e){}</script>
 </head>
@@ -2225,58 +2221,39 @@ $$('.hw-card[data-go]').forEach(a=>a.addEventListener('click',e=>{
   addEventListener('scroll',q,{passive:true});addEventListener('resize',q);addEventListener('load',q);upd();
 })();
 
-// ===== Christmas (Dec 2026): see the matching CSS block. Nothing below runs from 2 January 2027, India time =====
+// ===== New Year 2027: see the matching CSS block. Nothing below runs after 7 January 2027, India time =====
 (function(){
-  if(Date.now()>=Date.UTC(2027,0,1,18,30))return;
+  if(Date.now()>=Date.UTC(2027,0,7,18,30)||!('IntersectionObserver' in window))return;
+  try{if(sessionStorage.getItem('nySeen'))return}catch(e){}
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // greeting: first in both halves of the strip, which then runs longer so it moves at the same speed
-  const strip=document.querySelector('.mqt'),half=strip&&strip.querySelector('.mqg');
-  if(half){
-    const before=half.offsetWidth;
-    strip.querySelectorAll('.mqg').forEach(g=>{const s=document.createElement('span');s.className='xm-hi';s.textContent='Merry Christmas & a Happy New Year from Lumen & Archue';g.prepend(s)});
-    if(!still&&before)strip.style.animationDuration=(46*half.offsetWidth/before).toFixed(1)+'s';
-  }
-  // lights: a cord in shallow curves, drawn to fit the bar
-  const bar=hdr.querySelector('.nav'),lights=document.createElement('div');
-  lights.className='xm-lights';lights.setAttribute('aria-hidden','true');hdr.append(lights);
-  let drawn=0;
-  const draw=()=>{
-    const w=Math.round(bar.offsetWidth-60);if(w<=0||w===drawn)return;drawn=w;
-    const n=Math.max(2,Math.round(w/(w<700?150:220))),step=w/n,dip=11;
-    let cord='M0 0',bulbs='';
-    for(let k=0;k<n;k++){
-      cord+=` Q${(k+.5)*step} ${dip*2} ${(k+1)*step} 0`;
-      [.17,.5,.83].forEach((t,j)=>{
-        const x=((k+t)*step).toFixed(1),y=(4*dip*t*(1-t)).toFixed(1),q=(k*3+j)*7%10;
-        bulbs+=`<g transform="translate(${x} ${y})"><rect x="-2" y="-1" width="4" height="4" rx="1" fill="#2E3156"/><ellipse cy="8" rx="3.8" ry="5.4" fill="#C5A25B"/><g class="xm-b" style="--t:${(1.8+q*.16).toFixed(2)}s;--d:-${(q*.55).toFixed(2)}s"><circle cy="8" r="15" fill="url(#xmG)"/><ellipse cy="8" rx="3.8" ry="5.4" fill="#FFD98A"/></g></g>`;
-      });
-    }
-    lights.innerHTML=`<svg width="${w}" height="34" viewBox="0 0 ${w} 34"><defs><radialGradient id="xmG"><stop offset="0" stop-color="#FFC24D" stop-opacity=".75"/><stop offset="1" stop-color="#FFC24D" stop-opacity="0"/></radialGradient></defs><path class="xm-c" d="${cord}"/>${bulbs}</svg>`;
-  };
-  draw();
-  // snow: 6 flakes on each of the three web photos, 9 on the phone photo
-  const boxes=[];
-  if(!still)addEventListener('load',()=>{
-    document.querySelectorAll('.hw-card,.cine-frame').forEach((host,b)=>{
-      const box=document.createElement('i');box.className='xm-snow';box.setAttribute('aria-hidden','true');
-      const n=host.matches('.cine-frame')?9:6;
-      for(let k=0;k<n;k++){
-        const f=document.createElement('i'),r=((k*37+b*23)%100)/100,t=9+r*7;
-        f.style.cssText=`--x:${(4+(k+.2+r*.6)*92/n).toFixed(1)}%;--s:${(6+r*6).toFixed(1)}px;--c:${k%3?'#FFF6E0':'#F3CE7E'};--w:${k%2?18:-18}px;--t:${t.toFixed(1)}s;--d:-${(((k*61+b*17)%100)/100*t).toFixed(1)}s`;
-        box.append(f);
-      }
-      host.append(box);boxes.push([host,box]);
+  const burst=(x,y,r,delay)=>{   // two rings of sparks, gold outside and ivory inside
+    const f=document.createElement('div');f.className='ny-f';f.style.cssText=`--x:${x}%;--y:${y}%`;
+    [[20,r,'#F3CE7E'],[12,r*.55,'#FFF6E0']].forEach(([n,far,c],ring)=>{
+      for(let k=0;k<n;k++){const i=document.createElement('i');i.style.cssText=`--a:${(k+ring*.5)*360/n}deg;--r:${far*(k%2?.86:1)}px;--l:${(far*.38).toFixed(0)}px;--c:${c};--d:${delay+ring*.06}s`;f.append(i)}
     });
-    fit();
-  });
-  const fit=()=>boxes.forEach(([h,b])=>b.style.setProperty('--h',h.clientHeight+20+'px'));
-  addEventListener('resize',()=>{draw();fit()});
-  // everything rests once the hero has scrolled away
-  const seen=new Map(),set=()=>document.body.classList.toggle('xm-on',[...seen.values()].some(Boolean));
-  if('IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.isIntersecting));set()},{rootMargin:'-120px 0px 0px 0px'});
-    document.querySelectorAll('#hero,#hero-web').forEach(h=>io.observe(h));
+    return f;
+  };
+  function play(phone){
+    try{sessionStorage.setItem('nySeen','1')}catch(e){}
+    const hosts=phone?[document.querySelector('.cine-frame')]:[...document.querySelectorAll('.hw-card')];
+    const added=hosts.map((h,n)=>{
+      const o=document.createElement('div');o.className='ny';o.setAttribute('aria-hidden','true');
+      if(!still)(phone?[[22,11,58,.5],[78,12,66,1.2],[50,45,62,2]]:[[[46,30,92,.5]],[[25,52,58,1.7],[76,49,66,2.2]],[[54,28,96,1.1]]][n]).forEach(b=>o.append(burst(...b)));
+      if(phone||n===1){const t=document.createElement('div');t.className='ny-t';t.innerHTML='Happy New Year<b>2027</b>';o.append(t)}
+      h.append(o);return o;
+    });
+    // the same greeting for screen readers, said once
+    const say=document.createElement('p');say.setAttribute('role','status');say.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+    document.body.append(say);added.push(say);setTimeout(()=>{say.textContent='Happy New Year 2027'},150);
+    setTimeout(()=>added.forEach(x=>x.remove()),5600);
   }
+  // starts once the page and its first photo have loaded, the opening animation is over and the photos are in view
+  addEventListener('load',()=>Promise.resolve(heroFirst).then(function ready(){
+    if(document.documentElement.classList.contains('intro'))return setTimeout(ready,200);
+    const phone=matchMedia('(max-width:820px)').matches;
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(play,300,phone)}},{threshold:.5});
+    io.observe(document.querySelector(phone?'.cine-frame':'.hw-row'));
+  }));
 })();
 </script>
 </body>
